@@ -1,0 +1,13 @@
+runner:
+  file: /state/.runner
+  capacity: 1
+  timeout: 10m
+  shutdown_timeout: 30s
+  labels: ["waymark-dotnet-10:host"]
+  envs:
+    WAYMARK_FORGEJO: http://forgejo-waymark:3000
+    WAYMARK_EVIDENCE_ROOT: /evidence
+cache:
+  enabled: false
+host:
+  workdir_parent: /tmp/jobs

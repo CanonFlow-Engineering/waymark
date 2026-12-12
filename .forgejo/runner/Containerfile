@@ -1,0 +1,17 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0.301@sha256:ea8bde36c11b6e7eec2656d0e59101d4462f6bd630730f2c8201ed0572b295d5
+COPY runtime/ /usr/share/dotnet/
+COPY feed/ /opt/waymark/feed/
+COPY fsassay/ /opt/fsassay/
+COPY forgejo-runner /usr/local/bin/forgejo-runner
+COPY runner.yaml /etc/waymark-runner.yaml
+RUN echo '6b077ccadc22036ba049cea39b09cfbdc5e5ad6000a38f90c83a19e4fb815543  /usr/local/bin/forgejo-runner' | sha256sum -c - \
+    && echo '5c5f7ff2b362d1dccf57d79f88d6ee63c218eeb53dea00da65a6380d7cacf6ed  /opt/fsassay/fsassay' | sha256sum -c - \
+    && install -d -o 1654 -g 1654 -m 0700 /state /evidence
+ENV HOME=/tmp/home DOTNET_CLI_HOME=/tmp/home DOTNET_ROOT=/usr/share/dotnet \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_GENERATE_ASPNET_CERTIFICATE=false \
+    DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true DOTNET_CLI_USE_MSBUILD_SERVER=0 \
+    PATH="/opt/fsassay:${PATH}" RestoreSources=/opt/waymark/feed
+USER 1654:1654
+WORKDIR /state
+ENTRYPOINT ["forgejo-runner", "--config", "/etc/waymark-runner.yaml"]
+CMD ["daemon"]

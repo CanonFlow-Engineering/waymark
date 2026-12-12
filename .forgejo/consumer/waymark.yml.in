@@ -1,0 +1,22 @@
+name: Waymark documentation
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    name: Compare on push, check strictly on dispatch
+    runs-on: waymark-reader-v1
+    timeout-minutes: 8
+    env:
+      WAYMARK_SOURCE: adcfa604eb1ee3f569af952c545ae0c12bbf0e82
+      WAYMARK_BASE: __BASE__
+      WAYMARK_BEFORE: ${{ github.event.before }}
+      WAYMARK_EVENT: ${{ github.event_name }}
+    steps:
+      - name: Read committed pages without checking out or running the project
+        shell: bash
+        run: /opt/reader/fetch.sh

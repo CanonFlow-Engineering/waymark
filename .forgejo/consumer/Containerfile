@@ -1,0 +1,12 @@
+FROM canonflow/waymark-ci:10.0.301-1
+USER root
+COPY cli/ /opt/waymark/cli/
+COPY jq /usr/local/bin/jq
+COPY lib/ /usr/local/lib/waymark/
+COPY fetch.sh review.sh findings.jq /opt/reader/
+COPY runner.yaml /etc/waymark-runner.yaml
+RUN echo '83c5e2e2d9180f0a179195142058105e3abd7c47c0f792ce24f653d3d5dbde1b  /opt/waymark/cli/waymark.dll' | sha256sum -c - \
+    && echo 'db2438d431415bf932146d36a202e89a1d34650b383dfa86bd5a9e7189dfcdd5  /usr/local/bin/jq' | sha256sum -c - \
+    && chmod 0555 /opt/reader/*.sh
+ENV LD_LIBRARY_PATH=/usr/local/lib/waymark PATH="/opt/waymark/cli:${PATH}"
+USER 1654:1654

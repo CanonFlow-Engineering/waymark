@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Waymark.Core/Waymark.Core.fsproj" />
+  <Project Path="src/Waymark.Cli/Waymark.Cli.fsproj" />
+  <Project Path="tests/Waymark.Tests/Waymark.Tests.fsproj" />
+</Solution>

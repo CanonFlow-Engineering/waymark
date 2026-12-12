@@ -1,0 +1,6 @@
+{
+  "profile": "core",
+  "exclude": ["**/obj/**", "**/bin/**"],
+  "coreProjects": ["src/Waymark.Core/Waymark.Core.fsproj"],
+  "shellProjects": ["src/Waymark.Cli/Waymark.Cli.fsproj", "tests/Waymark.Tests/Waymark.Tests.fsproj"]
+}

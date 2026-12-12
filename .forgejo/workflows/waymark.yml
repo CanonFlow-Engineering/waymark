@@ -1,0 +1,35 @@
+name: Waymark verification
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: waymark-dotnet-10
+    timeout-minutes: 8
+    steps:
+      - name: Fetch the event commit from local Forgejo
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${FORGEJO_REPOSITORY:?}" = arun/waymark
+          test "${WAYMARK_FORGEJO:?}" = http://forgejo-waymark:3000
+          git init --quiet .
+          auth=$(printf 'x-access-token:%s' "${FORGEJO_TOKEN:?}" | base64 -w0)
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader \
+            GIT_CONFIG_VALUE_0="Authorization: Basic $auth" GIT_TERMINAL_PROMPT=0 \
+            git -c http.followRedirects=false fetch --quiet --depth=1 --no-tags \
+              "$WAYMARK_FORGEJO/$FORGEJO_REPOSITORY.git" "${FORGEJO_SHA:?}"
+          unset auth
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$FORGEJO_SHA"
+          printf 'Checking %s at %s\n' "$FORGEJO_REPOSITORY" "$FORGEJO_SHA"
+      - name: Build, test and verify documentation
+        shell: bash
+        run: |
+          unset FORGEJO_TOKEN GITHUB_TOKEN
+          bash eng/verify.sh

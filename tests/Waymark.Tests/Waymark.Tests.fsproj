@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <EnableExpectoTestingPlatformIntegration>true</EnableExpectoTestingPlatformIntegration>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <TestingPlatformCaptureOutput>false</TestingPlatformCaptureOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Waymark.Core/Waymark.Core.fsproj" />
+    <ProjectReference Include="../../src/Waymark.Cli/Waymark.Cli.fsproj" />
+    <PackageReference Include="Expecto" Version="11.1.0" />
+    <PackageReference Include="YoloDev.Expecto.TestSdk" Version="0.16.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.3.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../fixtures/*.*" Link="fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

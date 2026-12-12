@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>waymark</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Waymark.Core/Waymark.Core.fsproj" />
+    <PackageReference Include="Argu" Version="6.2.5" />
+    <PackageReference Include="Markdig" Version="0.41.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Evidence.fs" />
+    <Compile Include="Scan.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>
