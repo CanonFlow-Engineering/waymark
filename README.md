@@ -70,3 +70,7 @@ Waymark leaves task selection to the reader. It assigns no authority to prose.
 The [decision guide](docs/decisions.md) shows where human judgment matters.
 
 [Architecture](ARCHITECTURE.md) · [Reproduce the checks](docs/verification.md) · [Local Forgejo checks](docs/local-ci.md)
+
+## License
+
+Waymark uses the [Apache License, Version 2.0](LICENSE).
