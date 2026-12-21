@@ -42,6 +42,29 @@ See [reference checks](docs/reference-checks.md) for the failure cases.
 [The CLI](src/Waymark.Cli/Program.fs) serializes the report and returns the exit code.
 It keeps known defects visible when another page cannot load.
 
+## One source for the manual
+
+The build embeds the [guide](docs/user-manual.md), [print template](docs/manual.latex) and [browser layout](docs/layout.html).
+This keeps the examples and links in one Markdown file.
+An independent LaTeX manual would duplicate each correction.
+A committed PDF would require a new binary after each edit.
+
+The [export command](src/Waymark.Cli/Manual.fs) copies the source or runs Pandoc in a temporary directory.
+Pandoc applies the layout and can invoke pdfLaTeX with shell escape disabled.
+The optional Docker process mounts that directory and runs without network access.
+No checked page, report or local evidence file supplies input to the converter.
+The command checks the format header before creating the destination.
+
+For Word and HTML, the two introductory headings move up one level in a temporary copy.
+The print template reserves that level for page breaks. Markdown and print keep the original levels.
+The [reader](src/Waymark.Cli/ManualReader.fs) extracts headings and task links from the generated document.
+It reads the template as XML. It checks the placement of Word bookmarks from Pandoc.
+The [comparison](src/Waymark.Core/ManualOutline.fs) preserves order and rejects duplicate destinations before publication.
+Long Word subsection bookmarks can change spelling. The six task identifiers must match exactly.
+
+The offline layout uses the CanonFlow Teal palette at design revision `3b1c3d10363a46cbb3c717f3bf798c4f608d1631`.
+It follows the system theme and uses local font fallbacks to avoid network requests.
+
 ## Operating limits
 
 Use trusted, local Git repositories. This tool provides no process sandbox.

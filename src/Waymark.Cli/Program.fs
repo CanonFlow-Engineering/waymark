@@ -24,10 +24,24 @@ type CheckArgs =
             | CheckArgs.Bind _ -> "Compare a linked JSON index value at a JSON pointer with the SHA-256 of a local file. Repeat for different pointers."
 
 [<RequireQualifiedAccess>]
+type ManualArgs =
+    | [<Mandatory; Unique>] Output of path:string
+    | [<Unique>] Docker
+    interface IArgParserTemplate with
+        member x.Usage =
+            match x with
+            | ManualArgs.Output _ -> "New manual file. Choose Markdown (.md), HTML (.html), Word (.docx), LaTeX (.tex) or PDF (.pdf)."
+            | ManualArgs.Docker -> "Use the cached Pandoc and LaTeX image offline instead of local tools."
+
+[<RequireQualifiedAccess>]
 type Command =
     | [<CliPrefix(CliPrefix.None)>] Check of ParseResults<CheckArgs>
+    | [<CliPrefix(CliPrefix.None)>] Manual of ParseResults<ManualArgs>
     interface IArgParserTemplate with
-        member _.Usage = "Inspect local Markdown paths in a committed tree. Write JSON."
+        member x.Usage =
+            match x with
+            | Command.Check _ -> "Inspect local Markdown paths in a committed tree. Write JSON."
+            | Command.Manual _ -> "Export the bundled user manual. All formats except Markdown use Pandoc."
 
 module Program =
     let private invalidUsage = 64
@@ -100,27 +114,38 @@ module Program =
         let reject code message = stderr.WriteLine(string message); code
         try
             let args = parser.ParseCommandLine(inputs=argv,raiseOnUsage=true)
-            let (Command.Check options) = args.GetSubCommand()
-            let repo = options.GetResult(CheckArgs.Repo,defaultValue=".")
-            let revision = options.GetResult(CheckArgs.Revision,defaultValue="HEAD")
-            let pages = options.GetResults CheckArgs.Page
-            let headings = options.Contains CheckArgs.Headings
-            let requests = options.GetResults CheckArgs.Bind
-            let selectors = requests |> List.map (fun (index,pointer,_) -> index,pointer)
-            if not (validRevision revision) then
-                reject invalidUsage "Expected a full commit ID."
-            elif String.IsNullOrWhiteSpace repo || pages.IsEmpty || not (List.forall Routes.validPage pages) then
-                reject invalidUsage "Specify a repository and one or more relative .md pages."
-            elif not (List.forall Evidence.validRequest requests) || List.distinct selectors <> selectors then
-                reject invalidUsage "Each --bind needs a relative .json index, a unique JSON pointer and a local file."
-            else
-                let sha,results,bindings = Scan.scan stop repo revision (List.distinct pages) headings requests
-                let json,exit = report sha results headings bindings
-                stop.ThrowIfCancellationRequested()
-                stdout.WriteLine json
-                exit
+            match args.GetSubCommand() with
+            | Command.Manual options ->
+                match Manual.export stop (options.GetResult ManualArgs.Output) (options.Contains ManualArgs.Docker) with
+                | Ok path -> stdout.WriteLine path; 0
+                | Error (Manual.Usage message) -> reject invalidUsage message
+                | Error (Manual.Export message) -> reject unavailable message
+            | Command.Check options ->
+                let repo = options.GetResult(CheckArgs.Repo,defaultValue=".")
+                let revision = options.GetResult(CheckArgs.Revision,defaultValue="HEAD")
+                let pages = options.GetResults CheckArgs.Page
+                let headings = options.Contains CheckArgs.Headings
+                let requests = options.GetResults CheckArgs.Bind
+                let selectors = requests |> List.map (fun (index,pointer,_) -> index,pointer)
+                if not (validRevision revision) then
+                    reject invalidUsage "Expected a full commit ID."
+                elif String.IsNullOrWhiteSpace repo || pages.IsEmpty || not (List.forall Routes.validPage pages) then
+                    reject invalidUsage "Specify a repository and one or more relative .md pages."
+                elif not (List.forall Evidence.validRequest requests) || List.distinct selectors <> selectors then
+                    reject invalidUsage "Each --bind needs a relative .json index, a unique JSON pointer and a local file."
+                else
+                    let sha,results,bindings = Scan.scan stop repo revision (List.distinct pages) headings requests
+                    let json,exit = report sha results headings bindings
+                    stop.ThrowIfCancellationRequested()
+                    stdout.WriteLine json
+                    exit
         with
-        | :? ArguParseException as ex when ex.ErrorCode=ErrorCode.HelpText -> stdout.WriteLine ex.Message; 0
+        | :? ArguParseException as ex when ex.ErrorCode=ErrorCode.HelpText ->
+            stdout.WriteLine ex.Message
+            if Array.tryHead argv = Some "manual" then
+                // Keep the image digest on one line for the shell.
+                stdout.WriteLine $"Cache the optional image once with the following command.\n\ndocker pull {Manual.image}"
+            0
         | :? ArguParseException as ex -> reject invalidUsage ex.Message
         | :? OperationCanceledException -> reject interrupted "Cancelled."
         | :? IOException as ex -> reject unavailable ex.Message

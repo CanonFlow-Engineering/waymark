@@ -11,6 +11,13 @@
   <ItemGroup>
     <Compile Include="Evidence.fs" />
     <Compile Include="Scan.fs" />
+    <Compile Include="ManualReader.fs" />
+    <Compile Include="Manual.fs" />
     <Compile Include="Program.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../docs/user-manual.md" LogicalName="Waymark.manual.md" />
+    <EmbeddedResource Include="../../docs/manual.latex" LogicalName="Waymark.manual.latex" />
+    <EmbeddedResource Include="../../docs/layout.html" LogicalName="Waymark.layout.html" />
   </ItemGroup>
 </Project>

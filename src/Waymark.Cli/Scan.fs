@@ -65,6 +65,30 @@ module Scan =
     let private headingParser =
         MarkdownPipelineBuilder().UsePipeTables().UseAutoIdentifiers(AutoIdentifierOptions.GitHub).Build()
 
+    // Adjust only the two introductory headings for screen readers and Word.
+    // The print template uses level two to start each task on a new page.
+    let screenManual (source:string) =
+        let document = Markdown.Parse(source,headingParser)
+        let headings = document.Descendants<HeadingBlock>() |> Seq.toList
+        let intro =
+            headings |> List.takeWhile (fun h -> h.Level <> 2)
+            |> List.filter (fun h -> h.Level = 3) |> List.map (fun h -> h.Line)
+        let lines = source.Split('\n')
+        let screen =
+            lines |> Array.mapi (fun i line -> if List.contains i intro then line.Substring(1) else line)
+            |> String.concat "\n"
+        let text (span:ContainerInline) =
+            span.Descendants<LiteralInline>() |> Seq.map (fun t -> t.Content.ToString()) |> String.concat ""
+        let outline =
+            [ for h in headings do
+                let level = if List.contains h.Line intro then 2 else h.Level
+                yield h.Span.Start, ManualOutline.Heading (level,h.GetAttributes().Id,text h.Inline)
+              for link in document.Descendants<LinkInline>() do
+                if not (isNull link.Url) && link.Url.StartsWith('#') then
+                    yield link.Span.Start, ManualOutline.Link (link.Url.Substring(1),text link) ]
+            |> List.sortBy fst |> List.map snd
+        screen,outline
+
     let headingIds (text: string) =
         Markdown.Parse(text,headingParser).Descendants<HeadingBlock>()
         |> Seq.choose (fun heading -> Option.ofObj (heading.GetAttributes().Id))

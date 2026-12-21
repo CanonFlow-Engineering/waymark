@@ -1,0 +1,74 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,upquote}
+\usepackage[margin=24mm,top=25mm,bottom=24mm,headheight=16pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{xcolor,fancyvrb,fancyhdr,bookmark}
+\definecolor{ink}{HTML}{182F43}
+\definecolor{body}{HTML}{263C49}
+\definecolor{teal}{HTML}{006C69}
+\definecolor{sea}{HTML}{A8EADB}
+\definecolor{sun}{HTML}{EEB55B}
+\definecolor{soft}{HTML}{EDF5F5}
+\definecolor{muted}{HTML}{456475}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,
+  pdftitle={Waymark User Manual},pdfauthor={Waymark},
+  pdfsubject={Check Markdown links, headings and file digests in Git}}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.18}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\brand}{\textcolor{teal}{\rule{9pt}{9pt}}\hspace{3pt}%
+  \textcolor{sun}{\rule{4pt}{9pt}}\hspace{7pt}\textbf{WAYMARK}}
+\fancyhead[L]{\small\color{ink}\brand}
+\fancyhead[R]{\small\color{muted}USER MANUAL\quad / \quad COMMAND LINE}
+\fancyfoot[L]{\small\color{muted}\href{https://github.com/CanonFlow-Engineering/waymark}{CanonFlow Engineering \enspace / \enspace Waymark}}
+\fancyfoot[R]{\small\color{teal}\bfseries\thepage}
+\renewcommand{\footrulewidth}{.5pt}
+\renewcommand{\footrule}{\textcolor{teal}{\rule{\linewidth}{.5pt}}\vspace{5pt}}
+\newcommand{\tightlist}{\setlength{\parskip}{0pt}%
+  \ifnum\value{section}=0
+    \setlength{\itemsep}{11pt}\renewcommand{\labelenumi}{\textcolor{teal}{\bfseries 0\arabic{enumi}}}%
+  \else\setlength{\itemsep}{5pt}\fi}
+\renewcommand{\labelitemi}{\textcolor{teal}{\small\textbullet}}
+\renewcommand{\section}[1]{%
+  \ifnum\value{section}=0
+    \vfill{\color{teal}\rule{\linewidth}{.5pt}}\par
+    {\small\color{muted}\textbf{QUICK REFERENCE}\hfill\texttt{waymark check -\/-help}\qquad\texttt{waymark manual -\/-help}}\par
+  \fi
+  \clearpage\refstepcounter{section}%
+  \addcontentsline{toc}{section}{#1}%
+  {\small\color{teal}\bfseries TASK \ifnum\value{section}<10 0\fi\arabic{section}\par}
+  {\fontsize{25}{29}\selectfont\bfseries\color{ink}#1\par}
+  {\color{sun}\rule{38pt}{3pt}}\par\nobreak}
+\renewcommand{\subsection}[1]{%
+  \par\addvspace{12pt}{\color{teal}\fontsize{14}{18}\selectfont\bfseries #1\par}\nobreak}
+\renewenvironment{quote}
+  {\par\medskip\noindent\color{teal}\vrule width 2pt\hspace{11pt}%
+   \begin{minipage}{\dimexpr\linewidth-13pt\relax}\small\bfseries}
+  {\end{minipage}\par}
+\newsavebox{\codebox}
+\renewenvironment{verbatim}
+  {\VerbatimEnvironment\par\medskip\setlength{\fboxsep}{13pt}%
+   \begin{lrbox}{\codebox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}%
+   \color{ink}\begin{Verbatim}[fontsize=\small,baselinestretch=1.18]}
+  {\end{Verbatim}\end{minipage}\end{lrbox}%
+   \noindent\colorbox{soft}{\usebox{\codebox}}\par\medskip}
+\begin{document}
+\color{body}
+\pdfbookmark[0]{Waymark user manual}{cover}
+\thispagestyle{empty}
+{\setlength{\fboxsep}{0pt}%
+\colorbox{ink}{\parbox{\linewidth}{%
+  \vspace{23pt}\hspace{20pt}{\color{sea}\bfseries\small CANONFLOW ENGINEERING\quad / \quad USER MANUAL}\par
+  \vspace{12pt}\hspace{19pt}{\color{white}\fontsize{47}{52}\selectfont\bfseries Waymark}\par
+  \hspace{21pt}{\color{sea}\large Markdown links, headings and file digests in Git}\par
+  \vspace{18pt}\hspace{21pt}{\color{sun}\rule{55pt}{4pt}}\par\vspace{15pt}}}}
+\par\vspace{28pt}
+$body$
+\end{document}

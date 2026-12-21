@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <Compile Include="Routes.fs" />
+    <Compile Include="ManualOutline.fs" />
   </ItemGroup>
 </Project>

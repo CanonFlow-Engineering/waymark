@@ -11,7 +11,8 @@ dotnet test --project tests/Waymark.Tests/Waymark.Tests.fsproj --no-build --no-r
   -- --minimum-expected-tests 72
 ```
 
-The [policy](../fsassay-policy.lock.json) requires 72 cases.
+The [policy](../fsassay-policy.lock.json) requires at least 72 cases.
+The suite also covers the manual command, including synthetic HTML and Word navigation failures.
 Four cases create disposable Git repositories from the [example](../tests/fixtures/guide.md).
 They exercise committed headings, uncommitted index edits, changed bytes and unavailable evidence.
 Use a separate FsAssay 1.0.4 installation with the .NET 11 runner.
@@ -38,6 +39,46 @@ Use `--revision` with the earlier ID to confirm the original path.
 Repeat with an untracked target, a symbolic link, invalid input text and an oversized page.
 Confirm that the receipt distinguishes absent paths from unavailable source pages.
 Interrupt a long run. Expect exit 130 without a completed result.
+
+## Verify the browser and Word editions
+
+Use the same [export setup](../README.md#export-the-user-manual) as for print.
+Run the real converters separately from the tests. Use a fresh directory for each run.
+
+```sh
+out="$(mktemp -d)"
+waymark manual --output "$out/guide.html"
+waymark manual --output "$out/guide.docx"
+waymark manual --docker --output "$out/offline.html"
+waymark manual --docker --output "$out/offline.docx"
+```
+
+Expect exit 0 and a new file for each command. Repeat one command and expect exit 3.
+Follow all six task links in each copy. The first link must reach **First steps**.
+Check the HTML with a keyboard in both themes at narrow and wide widths.
+Inspect the Word headings and bookmarks in a compatible reader.
+Check layout separately. Matching the stored outline cannot prove how a reader displays the file.
+
+## Verify the print edition
+
+Use the [export instructions](../README.md#export-the-user-manual) to prepare the executable and image.
+Run these checks from the repository root with Poppler utilities available.
+
+```sh
+out="$(mktemp -d)"
+waymark manual --output "$out/guide.md"
+cmp docs/user-manual.md "$out/guide.md"
+waymark manual --docker --output "$out/guide.tex"
+waymark manual --docker --output "$out/guide.pdf"
+pdfinfo "$out/guide.pdf"
+pdftoppm -png -scale-to 1200 "$out/guide.pdf" "$out/page"
+```
+
+Expect seven A4 pages. Inspect the commands and the last line of each page.
+Follow all six task links from the cover.
+Compile the exported source twice with pdfLaTeX as described in the [manual](user-manual.md#export-this-manual).
+Compare the text with the direct PDF export.
+These checks exercise the converter separately from the .NET suite.
 
 ## Snapshot identities
 

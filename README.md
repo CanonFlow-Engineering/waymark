@@ -5,7 +5,7 @@
 Waymark reads Markdown from a local Git commit. It checks relative paths against the same tree.
 A target on your laptop can exist locally and still be missing from that commit.
 
-[What we found in five repositories](docs/field-notes.md) · [Command contract](docs/contract.md) · [Reading test](docs/reading-test.md)
+[User manual](docs/user-manual.md) · [What we found in five repositories](docs/field-notes.md) · [Command contract](docs/contract.md) · [Reading test](docs/reading-test.md)
 
 ## Try the checker
 
@@ -61,6 +61,37 @@ Use either option independently. See [what each check proves](docs/reference-che
 A known defect takes precedence over incomplete scope. Check every page and binding.
 Web links remain external. The default check leaves fragments unchecked.
 The report omits the original absolute path. It can contain repository-relative names.
+
+## Export the user manual
+
+Follow the [six tasks](docs/user-manual.md) online or export the guide from a built executable.
+The filename selects the format. Choose a new file in an existing directory.
+
+```sh
+export PATH="$PWD/src/Waymark.Cli/bin/Release/net10.0:$PATH"
+waymark manual --output guide.md
+waymark manual --output guide.html
+waymark manual --output guide.docx
+waymark manual --output guide.tex
+waymark manual --output guide.pdf
+```
+
+Markdown needs no converter. Install Pandoc for HTML, Word and standalone LaTeX.
+Waymark checks the six task links before saving an HTML or Word manual.
+PDF also requires pdfLaTeX and the packages in the [print template](docs/manual.latex).
+We tested Pandoc 3.6.4 with TeX Live 2024.
+Neither the checker nor the build requires these tools.
+
+With local Docker, cache the pinned image once. The export then runs offline.
+
+```sh
+docker pull pandoc/latex@sha256:505c16cb042a5cb2e7825da6ea7368278e8eb8fc3aff06062e80f790ca00dec8
+waymark manual --docker --output "Offline guide.pdf"
+```
+
+Use `--docker` with `.html`, `.docx`, `.tex` or `.pdf`.
+Run `waymark manual --help` for the image that matches your executable.
+See the [export contract](docs/contract.md#manual-export) for diagnostics.
 
 ## Why the pilot stops here
 

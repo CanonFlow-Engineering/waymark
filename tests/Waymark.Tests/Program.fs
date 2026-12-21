@@ -116,6 +116,76 @@ let cli = testList "CLI" [
         Expect.equal code 64 "Duplicate"
 ]
 
+let private withManualDirectory assertion =
+    let directory = Directory.CreateTempSubdirectory "waymark-export-test-"
+    try assertion (fun (name:string) -> Path.Combine(directory.FullName,name))
+    finally directory.Delete true
+
+[<Tests>]
+let manual = testList "User manual" [
+    testCase "help includes formats and cache command" <| fun _ ->
+        let code,text,errors = command [|"manual";"--help"|]
+        Expect.equal (code,errors) (0,"") "Help"
+        for part in ["--output";".md";".tex";".pdf";".html";".docx";"--docker";"docker pull " + Manual.image] do
+            Expect.stringContains text part "Export options"
+    testCase "only one output" <| fun _ ->
+        let code,_,_ = command [|"manual";"--output";"a.md";"--output";"b.md"|]
+        Expect.equal code 64 "Duplicate option"
+    testCase "output required" <| fun _ ->
+        let code,_,_ = command [|"manual"|]
+        Expect.equal code 64 "Missing output"
+    testCase "no arbitrary converter input" <| fun _ ->
+        let code,_,_ = command [|"manual";"--input";"README.md";"--output";"out.tex"|]
+        Expect.equal code 64 "Bundled documents only"
+    testCase "unknown extension" <| fun _ ->
+        let code,_,_ = command [|"manual";"--output";"manual.rtf"|]
+        Expect.equal code 64 "Unsupported format"
+    for ext in [".html";".DOCX"] do
+        testCase ("preflight and cancellation for " + ext) <| fun _ ->
+            withManualDirectory <| fun path ->
+                let target = path ("Guide தமிழ்" + ext)
+                let args = [|"manual";"--output";target|]
+                let stopped = Threading.CancellationToken(true)
+                let code = Program.run stopped args TextWriter.Null TextWriter.Null
+                Expect.equal (code,File.Exists target) (130,false) "Cancel before running a converter"
+                File.WriteAllText(target,"before")
+                for options in [args; Array.append args [|"--docker"|]] do
+                    let exit,text,_ = command options
+                    Expect.equal (exit,text,File.ReadAllText target) (3,"","before") "Never replace an existing file"
+                let exit,_,err = command [|"manual";"--output";path ("absent/guide" + ext)|]
+                Expect.equal exit 3 "Missing parent"
+                Expect.stringContains err "directory" "Fail before conversion"
+    testCase "Markdown does not use a renderer" <| fun _ ->
+        let code,_,_ = command [|"manual";"--docker";"--output";"example.md"|]
+        Expect.equal code 64 "Incompatible switch"
+    testCase "export bundled guide to a path with spaces" <| fun _ ->
+        withManualDirectory <| fun path ->
+            let target = path "Guide தமிழ்.MD"
+            let code,text,errors = command [|"manual";"--output";target|]
+            Expect.equal (code,text.TrimEnd(),errors) (0,target,"") "Print the output path"
+            let guide = File.ReadAllText target
+            Expect.stringContains guide "# Waymark user manual" "Bundled document"
+            Expect.stringContains guide "waymark manual --output waymark.pdf" "PDF example"
+    testCase "never replace an existing destination" <| fun _ ->
+        withManualDirectory <| fun path ->
+            let target = path "notes.md"
+            File.WriteAllText(target,"original")
+            let code,text,_ = command [|"manual";"--output";target|]
+            Expect.equal (code,text,File.ReadAllText target) (3,"","original") "Keep original bytes"
+    testCase "refuse missing directories" <| fun _ ->
+        withManualDirectory <| fun path ->
+            let target = path "absent/guide.pdf"
+            let code,text,errors = command [|"manual";"--output";target|]
+            Expect.equal (code,text,File.Exists target) (3,"",false) "No file"
+            Expect.stringContains errors "directory" "Report the missing directory before conversion"
+    testCase "cancel before export" <| fun _ ->
+        withManualDirectory <| fun path ->
+            let target = path "manual.md"
+            let stopped = Threading.CancellationToken(true)
+            let code = Program.run stopped [|"manual";"--output";target|] TextWriter.Null TextWriter.Null
+            Expect.equal (code,File.Exists target) (130,false) "No partial manual"
+]
+
 let private checkedLink lookup url =
     Scan.inspectWith (Some lookup) tree page ("[inspect](" + url + ")")
 
@@ -230,6 +300,13 @@ let private withExample assertion =
 let endToEnd = testList "Check a committed example" [
     testCase "same-page heading and explicit file" <| fun _ ->
         withExample <| fun path _ run ->
+            let firstStep options =
+                let args = [|"check";"--repo";Path.GetDirectoryName(path "guide.md" : string);"--page";"guide.md"|]
+                let code,text,_ = command (Array.append args options)
+                use doc = Text.Json.JsonDocument.Parse text
+                code,doc.RootElement.GetProperty("result").GetString()
+            Expect.equal (firstStep [||]) (2,"incomplete") "A fragment alone has no path"
+            Expect.equal (firstStep [|"--headings"|]) (0,"complete") "Resolve the heading in the guide"
             File.WriteAllText(path "index.json","{}")
             Expect.equal (run ()) (0,"found","matched") "Ignore an uncommitted index edit"
     testCase "file contents changed" <| fun _ ->

@@ -35,4 +35,25 @@ The [optional checks](reference-checks.md) cover one heading profile and explici
 The checker makes no claim about external links or the meaning of prose.
 Waymark supplies no Assay verdict. Its exit status describes the requested checks alone.
 
+## Manual export
+
+`waymark manual --output <path> [--docker]` exports the bundled [guide](user-manual.md).
+Choose `.md` for the source, `.html` for offline reading or `.docx` for editing.
+Use `.tex` for standalone LaTeX or `.pdf` for typeset pages.
+The extension ignores case. The command works outside a Git checkout.
+All formats except Markdown use Pandoc and support the offline Docker option.
+
+Before saving HTML or Word, Waymark compares the outline and six task links with the source.
+It checks heading order, levels, text, link labels and destinations.
+Each task needs a unique destination on the correct heading.
+Missing, duplicated or misdirected destinations stop the export with exit 3.
+The check covers the bundled HTML layout and Pandoc Word bookmarks only.
+It does not validate general documents, external links, rendering or edits after export.
+The [print checks](verification.md#verify-the-print-edition) examine PDF destinations separately.
+
+Success prints the absolute path and returns 0. Failures send diagnostics to standard error.
+Invalid options or formats return 64. Cancellation returns 130.
+File errors, missing tools, converter failures and a 90-second conversion timeout return 3.
+The parent directory must exist. The command preserves existing files.
+
 [Run the checker and interpret its exit codes](../README.md)
