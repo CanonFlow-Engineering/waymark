@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Explore @@NAME@@ through a working example, source notes and local checks.">
+<title>@@NAME@@ · CanonFlow field guides</title>
+<link rel="stylesheet" href="style.css">
+<script src="reader.js" defer></script>
+</head>
+<body>
+<header>
+<div class="bar frame">
+<a class="skip" href="#guide">Skip to guide</a>
+<a href="index.html" class="brand"><span class="mark" aria-hidden="true"></span>CanonFlow</a>
+<nav aria-label="Field guides"><a href="index.html" @@WAYMARK@@>Waymark</a><a href="loupe.html" @@LOUPE@@>Loupe</a></nav>
+<div class="tools" hidden>
+<label class="search"><span class="glass" aria-hidden="true"></span><input id="search" type="search" aria-label="Search guide topics" placeholder="Find a topic" autocomplete="off" aria-controls="matches"></label>
+<div id="matches" hidden><p role="status"></p>
+<a href="index.html#example">Waymark · Check a heading</a>
+<a href="index.html#source">Waymark · How Git links resolve</a>
+<a href="manual.html#first-steps">Manual · Build the example</a>
+<a href="manual.html#select-a-revision">Manual · Select a commit</a>
+<a href="manual.html#repair-a-renamed-section">Manual · Repair a renamed heading</a>
+<a href="manual.html#compare-an-evidence-file">Manual · Compare a file digest</a>
+<a href="manual.html#interpret-a-result">Manual · Read exit codes</a>
+<a href="index.html#formats">Downloads · HTML, PDF and Word</a>
+<a href="loupe.html#example">Loupe · Map a solution</a>
+<a href="loupe.html#source">Loupe · Follow a dependency</a>
+<a href="loupe.html#checks">Loupe · Inspect broken README links</a>
+</div>
+<button type="button" class="theme">Dark</button>
+</div>
+</div>
+</header>
+<main id="guide" tabindex="-1" class="frame">
+@@CONTENT@@
+</main>
+<footer class="frame"><strong>CanonFlow field guides</strong><span>@@NAME@@ source · <code>@@REV@@</code></span></footer>
+</body>
+</html>

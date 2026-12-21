@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "js-assay-policy/0.1",
+  "domainFiles": ["examples.js"],
+  "boundaryFiles": ["build.js", "reader.js"],
+  "evidenceFiles": ["test.js","guide.template","waymark.fragment","loupe.fragment","style.css","trail.svg","lens.svg"],
+  "requiredCommands": [["node","--test","test.js"]]
+}

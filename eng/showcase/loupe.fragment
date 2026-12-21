@@ -1,0 +1,48 @@
+<div class="hero">
+<div>
+<p class="kicker">Field guide 02 &nbsp; / &nbsp; Architecture</p>
+<h1>Loupe</h1>
+<p class="intro">Which component calls the core? Explore a solution through the projects and dependencies in its source.</p>
+<div class="actions"><a class="primary" href="#example">Map a solution <span aria-hidden="true">↓</span></a><a href="#checks">Check the README</a></div>
+</div>
+<img src="lens.svg" alt="" width="500" height="320">
+</div>
+<section id="example">
+<div class="heading"><h2>Read a source map</h2><span class="tag">Loupe · 37d443a</span></div>
+<p>Loupe analyzed the Waymark solution at <code>35d1428</code>. Its overview connects two production projects.</p>
+<div class="demo">
+<div class="terminal"><p class="file">Waymark.slnx</p>
+<pre><code>Waymark.Cli
+    │ reads the commit
+    ↓
+Waymark.Core
+      resolves links</code></pre></div>
+<div class="choice"><h3>What the arrow means</h3><p>The command line project calls the core. The core can resolve a path without opening a file.</p><a href="index.html#example">Follow a real link check</a></div>
+</div>
+<details><summary>Generate the map locally</summary><p>Use a clean Waymark checkout at the revision above. Install Loupe and configure its Archify renderer first.</p>
+<pre><code>loupe map Waymark.slnx --title "Waymark · 35d1428" --out artifacts/map</code></pre>
+<p>Open <code>overview.html</code> in the output directory. Select a project to explore its connections.</p></details>
+</section>
+<section id="source"><h2>Follow the dependency</h2>
+<p>@@MAP@@</p>
+<p>The map describes source relationships. To see what happened during a run, check the command report.</p>
+<p>This guide uses a text diagram. The interactive viewer needs further accessibility work.</p>
+</section>
+<section id="checks"><h2>Can the README travel?</h2>
+<p>Waymark checked five local links in the Loupe README at <code>37d443a</code>.</p>
+<p><strong class="warning">Broken · exit 1</strong></p>
+<dl>
+<div><dt>Lines 5 and 18</dt><dd>Both links leave the repository. The check cannot establish whether a sibling checkout exists.</dd></div>
+<div><dt>Lines 118 and 119</dt><dd>Both documents exist in the tree. Their contents still need review.</dd></div>
+<div><dt>Line 120</dt><dd>The commit lacks <code>info.md</code>. Correct the link or add its target before sharing.</dd></div>
+</dl>
+<a href="loupe.json">View the README report</a>
+<details><summary>Repeat this check</summary><p>Run Waymark in a Loupe checkout that contains the source commit.</p>
+<pre><code>waymark check --page README.md --revision @@REV@@ --headings</code></pre></details></section>
+<section><h2>Continue with Waymark</h2>
+<ul class="topics">
+<li><a href="index.html#example">Check a heading</a></li>
+<li><a href="manual.html#select-a-revision">Choose a revision</a></li>
+<li><a href="manual.html#interpret-a-result">Interpret a broken result</a></li>
+<li><a href="index.html#formats">Download the manual</a></li>
+</ul></section>

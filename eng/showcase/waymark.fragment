@@ -1,0 +1,54 @@
+<div class="hero">
+<div>
+<p class="kicker">Field guide 01 &nbsp; / &nbsp; Documentation</p>
+<h1>Waymark</h1>
+<p class="intro">Will your links work in a fresh checkout? Check Markdown paths and headings against one Git commit.</p>
+<div class="actions"><a class="primary" href="#example">Try the example <span aria-hidden="true">↓</span></a><a href="manual.html">Read the manual</a></div>
+</div>
+<img src="trail.svg" alt="" width="500" height="320">
+</div>
+<section id="example">
+<div class="heading"><h2>One link, two checks</h2><span class="tag">Waymark · 35d1428</span></div>
+<p>Line 4 of the sample guide links to “Review steps”. Compare the two recorded runs.</p>
+<div class="demo">
+<div class="terminal">
+<p class="file">tests/fixtures/guide.md</p>
+<pre><code><span>3</span> The [expected digest](index.json) identifies the demonstration file.
+<strong><span>4</span> See [Review steps](#review-steps) before using the result.</strong>
+<span>5</span>
+<span>6</span> ## Review steps</code></pre>
+</div>
+<div class="choice" aria-live="polite">
+<div class="switch" hidden><button type="button" aria-pressed="true" aria-controls="paths">Paths only</button><button type="button" aria-pressed="false" aria-controls="headings">With headings</button></div>
+<div id="paths"><h3>Paths only</h3><p><strong class="warning">Incomplete · exit 2</strong></p><p>The index exists. The heading still needs a check.</p><a href="paths.json">View the path report</a></div>
+<div id="headings"><h3>With headings</h3><p><strong class="ok">Complete · exit 0</strong></p><p>Waymark found the heading in the same commit.</p><a href="headings.json">View the heading report</a></div>
+</div>
+</div>
+<details><summary>Run both commands locally</summary>
+<p>Build Waymark and put it on your path. Run these commands in the Waymark checkout.</p>
+<pre><code>waymark check --page tests/fixtures/guide.md --revision @@REV@@
+waymark check --page tests/fixtures/guide.md --revision @@REV@@ --headings</code></pre>
+<a href="manual.html#build-once">Build instructions</a>
+</details>
+</section>
+<section id="source">
+<h2>What did Waymark read?</h2>
+<p>@@MAP@@</p>
+<p>The command line tool reads the committed page and paths from Git. The core resolves each link against those paths. A change in your editor leaves the commit intact.</p>
+<p>Check the rendered page separately. A site generator can assign a different identifier to a heading.</p>
+<a href="loupe.html#source">Explore the dependency with Loupe <span aria-hidden="true">→</span></a>
+</section>
+<section>
+<h2>Choose your next task</h2>
+<ul class="topics">
+<li><a href="manual.html#first-steps">Check your first page</a></li>
+<li><a href="manual.html#repair-a-renamed-section">Repair a renamed section</a></li>
+<li><a href="manual.html#interpret-a-result">Look up an exit code</a></li>
+<li><a href="manual.html#select-a-revision">Understand the selected commit</a></li>
+</ul>
+</section>
+<section id="formats">
+<h2>Take the manual with you</h2>
+<p>One Markdown source, three editions. Choose a format for your next task.</p>
+<div class="downloads"><a href="manual.html">Read offline · HTML</a><a href="manual.pdf" download>Print · PDF</a><a href="manual.docx" download>Edit · Word</a></div>
+</section>

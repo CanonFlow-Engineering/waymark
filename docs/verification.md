@@ -80,6 +80,11 @@ Compile the exported source twice with pdfLaTeX as described in the [manual](use
 Compare the text with the direct PDF export.
 These checks exercise the converter separately from the .NET suite.
 
+## Explore the examples
+
+Build the optional [field guides](../eng/showcase/README.md) to compare two real checkouts.
+Keep the pinned example reports separate from your current verification.
+
 ## Snapshot identities
 
 | Repository | Commit | Role |

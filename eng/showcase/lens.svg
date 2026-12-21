@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" fill="none">
+  <title>Dependencies under a magnifying lens</title>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.1" fill="#86eede" opacity=".35"/></pattern>
+    <g id="node"><rect x="-26" y="-16" width="52" height="32" rx="6" stroke="#78c8bf" fill="#103f4c" stroke-width="2"/><path stroke="#78c8bf" stroke-width="3" d="M-15-4h22M-15 4h29"/></g>
+    <g id="row"><path stroke="#6dbbb4" stroke-width="2" d="M-10 0H520"/><use href="#node" x="59"/><use href="#node" x="160"/><use href="#node" x="354"/><use href="#node" x="456"/></g>
+  </defs>
+  <rect width="500" height="320" fill="#0b3346"/><rect width="500" height="320" fill="url(#dots)"/>
+  <g opacity=".72" transform="rotate(-14 250 160)"><use href="#row" y="65"/><use href="#row" y="161"/><use href="#row" y="257"/>
+    <path stroke="#6dbbb4" stroke-width="2" d="M59 81v64m101 32v64m194-160v64m102 32v64"/></g>
+  <path stroke="#efb459" stroke-width="22" stroke-linecap="round" d="M298 208l84 68"/>
+  <circle cx="222" cy="143" r="110" fill="#0a2335" stroke="#99f6e4" stroke-width="6"/>
+  <circle cx="222" cy="143" r="99" stroke="#2c6970" stroke-width="1.5"/>
+  <path stroke="#f3b956" stroke-width="3" d="M163 148h48q12 0 12-12v-19q0-12 12-12h29m-67 43h14q12 0 12 12v17q0 12 12 12h29"/>
+  <path stroke="#f3b956" stroke-width="3" d="M246 98l7 7-7 7m0 70l7 7-7 7"/>
+  <use href="#node" x="168" y="148"/><use href="#node" x="276" y="105"/><use href="#node" x="276" y="189"/>
+  <circle cx="223" cy="148" r="6" fill="#ffcf80"/>
+</svg>
